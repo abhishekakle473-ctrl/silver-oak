@@ -1,0 +1,11 @@
+{
+ "sequences": {
+  "walk-d": {"path": "frames/walk-d/{n}.webp", "count": 490, "width": 1600, "height": 900},
+  "walk-m": {"path": "frames/walk-m/{n}.webp", "count": 490, "width": 720, "height": 1280},
+  "tower-day": {"path": "frames/tower-day/{n}.webp", "count": 60, "width": 1080, "height": 1350},
+  "tower-night": {"path": "frames/tower-night/{n}.webp", "count": 60, "width": 1080, "height": 1350}
+ },
+ "numbering": "{n} is 4 digits, starts at 0001",
+ "pano": {"path": "pano/{room}-{time}.webp", "rooms": ["living", "dining", "kitchen", "master_bed", "bed2", "balcony"], "times": ["day", "night"]},
+ "plan": {"path": "img/plan-{view}-{time}.webp", "views": ["corner", "top"], "times": ["day", "night"]}
+}

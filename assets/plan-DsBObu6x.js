@@ -1,0 +1,20 @@
+/* empty css                */import{openPano as e}from"./pano-Clh1fZ12.js";var t=[`living`,`dining`,`kitchen`,`master_bed`,`bed2`,`dining_balcony`],n={corner:`3D view`,top:`Top view`},r={day:`Day`,night:`Night`},i=1600,a=1350,o=(e,t,n,r)=>`<div class="vw-seg glass" role="group" aria-label="${e}">${Object.entries(n).map(([e,n])=>`<button type="button" data-${t}="${e}" aria-pressed="${e===r}">${n}</button>`).join(``)}</div>`;function s(s,c,{views:l}){let u=e=>t.indexOf(e.id)+1||t.length+1,d=l.top.rooms.map(e=>({id:e.id,name:e.label,n:t.indexOf(e.id)+1||``,size:e.size.toLowerCase().replace(`+`,` + `),pano:c.pano?.rooms?.includes(e.pano)?e.pano:null})).sort((e,t)=>u(e)-u(t)),f={view:`corner`,time:`day`,flat:`1`,room:`living`},p=()=>`./`+c.plan.path.replace(`{view}`,f.view).replace(`{time}`,f.time);s.classList.add(`vw`,`plan`),s.innerHTML=`
+    <div class="plan-stage">
+      <div class="plan-art">
+        <div class="plan-flip"><div class="plan-crop">
+          <img width="${i}" height="${a}" loading="lazy" alt="">
+          <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">${d.map(e=>`<polygon data-room="${e.id}"/>`).join(``)}</svg>
+        </div></div>
+        ${d.filter(e=>e.n).map(e=>`<button type="button" class="plan-pin" data-room="${e.id}" aria-label="${e.n}, ${e.name}"><span>${e.n}</span></button>`).join(``)}
+      </div>
+      <div class="plan-bar">${o(`View`,`view`,n,f.view)}${o(`Time of day`,`time`,r,f.time)}</div>
+      <span class="vw-note">Artist's impression</span>
+    </div>
+    <div class="plan-panel glass">
+      <h3>2 BHK (Premium)</h3>
+      <p class="plan-area">Sup. Built Up Area 1050 sq. ft.</p>
+      <ol class="plan-list">${d.map(e=>`<li><button type="button" data-room="${e.id}"><b>${e.n}</b><span>${e.name}</span><small>${e.size}</small></button></li>`).join(``)}</ol>
+      <button type="button" class="plan-look">Look around</button>
+      ${o(`Flat`,`flat`,{1:`Flat x01`,2:`Flat x02 (mirror)`},f.flat)}
+    </div>
+    <svg width="0" height="0" aria-hidden="true"><clipPath id="plan-cut" clipPathUnits="objectBoundingBox"></clipPath></svg>`;let m=e=>s.querySelector(e),h=e=>s.querySelectorAll(e),g=m(`.plan-art`),_=m(`.plan-art img`),v=m(`.plan-look`);function y(){let{rooms:e,cut:t}=l[f.view],r=t.flat(),[o,s]=[0,1].map(e=>Math.min(...r.map(t=>t[e]))),[c,u]=[0,1].map(e=>Math.max(...r.map(t=>t[e]))-[o,s][e]);g.style.aspectRatio=c*i/(u*a),Object.assign(m(`.plan-crop`).style,{width:`${100/c}%`,left:`${-o/c*100}%`,top:`${-s/u*100}%`}),m(`#plan-cut`).innerHTML=t.map(e=>`<polygon points="${e.join(` `)}"/>`).join(``),_.src=p(),_.alt=`${n[f.view]} of the 2 BHK flat with the roof removed, ${f.time}, artist's impression`;let d=f.flat===`2`;m(`.plan-flip`).classList.toggle(`mirror`,d);for(let{id:t,poly:n}of e){m(`polygon[data-room="${t}"]`).setAttribute(`points`,n.join(` `));let e=m(`.plan-pin[data-room="${t}"]`);if(!e)continue;let[r,i]=[0,1].map(e=>n.reduce((t,n)=>t+n[e],0)/n.length),a=(r-o)/c;Object.assign(e.style,{left:`${(d?1-a:a)*100}%`,top:`${(i-s)/u*100}%`})}}function b(e){let t=d.find(t=>t.id===e);f.room=e,h(`polygon[data-room]`).forEach(t=>t.classList.toggle(`on`,t.dataset.room===e)),h(`button[data-room]`).forEach(t=>t.setAttribute(`aria-pressed`,t.dataset.room===e)),v.hidden=!t.pano,v.dataset.pano=t.pano??``,v.setAttribute(`aria-label`,`Look around: ${t.name} ${t.size}`)}let x=0;async function S(e,t){f[e]=t,h(`[data-${e}]`).forEach(n=>n.setAttribute(`aria-pressed`,n.dataset[e]===t));let n=++x,r=new Image;r.src=p(),await r.decode().catch(()=>{}),n===x&&y()}s.addEventListener(`click`,t=>{let n=t.target.closest(`button, polygon`);if(!n)return;let{room:r,pano:i,view:a,time:o,flat:s}=n.dataset;r?b(r):i?e(i,f.time):a?S(`view`,a):o?S(`time`,o):s&&S(`flat`,s)}),document.addEventListener(`plan:flat`,e=>S(`flat`,String(e.detail))),y(),b(f.room)}export{s as initPlan};

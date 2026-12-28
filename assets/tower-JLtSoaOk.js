@@ -1,0 +1,30 @@
+/* empty css                */var e=()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches,t=1.6;function n(n,r,i){let a={day:r.sequences?.[`tower-day`],night:r.sequences?.[`tower-night`]};if(!a.night)return;let{count:o,width:s,height:c}=a.night,l=i?.frames??[],u=[...new Set(l.flatMap(e=>Object.keys(e??{}).map(Number)))].sort((e,t)=>t-e);u.length||u.push(5,4,3,2,1),n.classList.add(`vw`,`tower`),n.innerHTML=`
+    <canvas class="tower-sky" width="16" height="80" aria-hidden="true"></canvas>
+    <div class="tower-stage" tabindex="0" role="group" aria-label="Building view. Use left and right arrow keys to rotate.">
+      <canvas width="${s}" height="${c}" role="img" aria-label="Silver Oak building, artist's impression"></canvas>
+      <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <span class="tower-hint">Drag to rotate</span>
+    <div class="glass vw-seg tower-turn" role="group" aria-label="Rotate building">
+      <button type="button" data-turn="-1" aria-label="Rotate left">&#8249;</button>
+      <button type="button" data-turn="1" aria-label="Rotate right">&#8250;</button></div>
+    ${a.day?`<div class="glass vw-seg tower-time" role="group" aria-label="Time of day">
+      <button type="button" data-time="day" aria-pressed="false">Day</button>
+      <button type="button" data-time="night" aria-pressed="true">Night</button></div>`:``}
+    <div class="glass tower-panel">
+      <div class="tower-floors" role="group" aria-label="Choose a floor">
+        ${u.map(e=>`<button type="button" data-floor="${e}" aria-label="Floor ${e}">${e}</button>`).join(``)}
+      </div>
+      <div class="tower-info">
+        <div aria-live="polite">
+          <h2></h2>
+          <p>2 BHK (Premium)</p>
+          <p class="tower-area">Sup. Built Up Area 1050 sq. ft.</p>
+          <p class="tower-mirror"></p>
+        </div>
+        <div class="vw-seg" role="group" aria-label="Flat">
+          <button type="button" data-unit="1"></button>
+          <button type="button" data-unit="2"></button>
+        </div>
+      </div>
+    </div>`;let d=n.querySelector(`.tower-stage`),f=d.querySelector(`canvas`),p=f.getContext(`2d`),m=n.querySelector(`.tower-sky`).getContext(`2d`),h=d.querySelector(`svg`),g={day:[],night:[]},_={day:[],night:[]},v=0,y=`night`,b=u.includes(3)?3:u[0],x=1,S=null,C=null,w=0,T=()=>(Math.round(v)%o+o)%o;function E(e,t){for(let n=0;n<=o/2;n++){let r=g[e][(t+n)%o]||g[e][(t-n+o)%o];if(r)return r}}function D(e,t){p.globalAlpha=m.globalAlpha=t,p.drawImage(e,0,0,f.width,f.height),m.drawImage(e,0,0,s*.04,c,0,0,9,80),m.drawImage(e,s*.96,0,s*.04,c,9,0,7,80)}function O(){let e=T(),t=E(y,e),r=C&&E(C.from,e);r&&D(r,1),t&&(D(t,r?C.t:1),n.classList.add(`live`)),d.dataset.frame=e;let i=l[e%(l.length||1)]??{};h.innerHTML=Object.entries(i).map(([e,t])=>`<polygon data-floor="${e}" class="${+e===b||+e===S?`on`:``}" points="${t.join(` `)}"/>`).join(``)}let k=(e,t)=>_[e][t]??=new Promise(n=>{let r=new Image;r.src=`./`+a[e].path.replace(`{n}`,String(t+1).padStart(4,`0`)),r.decode().then(()=>{g[e][t]=r,e===y&&O()},()=>{}).then(n)});async function A(e){let t=[...Array(o).keys()];await k(e,T()),document.readyState!==`complete`&&await new Promise(e=>addEventListener(`load`,e,{once:!0})),await Promise.all(t.filter(e=>e%6==0).map(t=>k(e,t))),d.classList.contains(`used`)&&await Promise.all(t.map(t=>k(e,t)))}A(y);function j(e,t=x){b=e,x=t,n.querySelectorAll(`button[data-floor]`).forEach(t=>t.setAttribute(`aria-pressed`,+t.dataset.floor===e)),n.querySelectorAll(`[data-unit]`).forEach(n=>{n.textContent=`${e}0${n.dataset.unit}`,n.setAttribute(`aria-pressed`,+n.dataset.unit===t)}),n.querySelector(`.tower-info h2`).textContent=`Floor ${e}`,n.querySelector(`.tower-mirror`).textContent=t===2?`Mirror image of ${e}01`:``,O()}function M(){d.classList.contains(`used`)||(d.classList.add(`used`),A(y))}let N=e=>{v+=e,M(),O()},P=t=>{cancelAnimationFrame(w);let n=Math.round(v),r=t*Math.round(o/12),i=performance.now();if(e()){v=n,N(r);return}let a=e=>{let t=Math.min(1,(e-i)/350);v=n+r*(1-(1-t)**3),M(),O(),t<1&&(w=requestAnimationFrame(a))};w=requestAnimationFrame(a)},F=null;d.addEventListener(`pointerdown`,e=>{e.button||(cancelAnimationFrame(w),F={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,at:e.timeStamp,v:0,moved:!1,floor:e.target.dataset?.floor})}),d.addEventListener(`pointermove`,e=>{if(!F){let t=Number(e.target.dataset?.floor)||null;e.pointerType===`mouse`&&t!==S&&(S=t,O());return}if(e.pointerId!==F.id)return;if(!F.moved){if(Math.hypot(e.clientX-F.x0,e.clientY-F.y0)<8)return;F.moved=!0,d.setPointerCapture(e.pointerId)}let n=(F.x-e.clientX)*o*t/d.clientWidth;F.v=n/Math.max(1,e.timeStamp-F.at),F.x=e.clientX,F.at=e.timeStamp,N(n)}),d.addEventListener(`pointerup`,t=>{if(!F||t.pointerId!==F.id)return;let{moved:n,floor:r,at:i}=F,{v:a}=F;if(F=null,!n){r&&j(+r);return}if(e()||t.timeStamp-i>80)return;let o=performance.now(),s=e=>{let t=Math.max(0,e-o);o=e,a*=Math.exp(-t/250),N(a*t),Math.abs(a)>.003&&(w=requestAnimationFrame(s))};w=requestAnimationFrame(s)}),d.addEventListener(`pointercancel`,()=>{F=null}),d.addEventListener(`pointerleave`,()=>{S&&(S=null,O())}),d.addEventListener(`keydown`,e=>{let t={ArrowLeft:-1,ArrowRight:1}[e.key];t&&(e.preventDefault(),cancelAnimationFrame(w),v=Math.round(v),N(t))}),n.addEventListener(`click`,t=>{let r=t.target.closest(`button`);r&&(r.dataset.turn?P(+r.dataset.turn):r.dataset.time?function(t){if(t===y)return;let r=y;y=t,n.querySelectorAll(`[data-time]`).forEach(e=>e.setAttribute(`aria-pressed`,e.dataset.time===t)),A(t);let i=C={from:r,t:0},a,o=n=>{C===i&&(g[t][T()]&&(a??=n,i.t=e()?1:Math.min(1,(n-a)/400)),i.t>=1&&(C=null),O(),C&&requestAnimationFrame(o))};requestAnimationFrame(o)}(r.dataset.time):r.dataset.floor?j(+r.dataset.floor):r.dataset.unit&&(j(b,+r.dataset.unit),document.dispatchEvent(new CustomEvent(`plan:flat`,{detail:x}))))}),j(b)}export{n as initTower};
